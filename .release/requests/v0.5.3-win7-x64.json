@@ -1,7 +1,7 @@
 {
   "repository": "Grinch27/Decimen",
   "tag": "v0.5.3-win7-x64",
-  "target": "triggering_main_commit",
+  "target": "existing_tag_commit",
   "title": "Decimen Receiver v0.5.3 for Windows 7 SP1 x64",
   "notes": "## Decimen Receiver v0.5.3 for Windows 7 SP1 x64\n\n本预发行提供 Decimen v0.5.3 官方接收页、一键启动脚本和独立 Firefox Profile。使用另一台设备上 Decimen 0.5.x 播放的黑白动态二维码传输。\n\n1. 从 Mozilla 获取 Firefox 115.46.0 ESR x64 简体中文离线安装包。在目标机离线安装，已有该版本时可直接使用。\n2. 完整解压随本 Release 提供的 ZIP 后，双击 `Start-Receiver.cmd`。在接收页启动并允许访问摄像头。\n3. 接收完成后点击保存，在对话框中选择包内的 `received/` 或其他可写目录。\n\n[Firefox 115.46.0 ESR x64 简体中文离线安装包](https://archive.mozilla.org/pub/firefox/releases/115.46.0esr/win64/zh-CN/Firefox%20Setup%20115.46.0esr.exe)\n\n部署 ZIP 为 `Decimen-Receiver-v0.5.3-Win7-x64.zip`，大小 5,005,118 字节，SHA-256 为 `21c6d24aadaa259c10a646008079a7f5d12a70c199aef3f98183764e9faaaddc`。\n\n已验证 ZIP 完整性和接收页来源。Win7 实机启动、摄像头与实际文件传输待验收。对应源码和许可声明随包提供。\n\n[Decimen Optical Transfer v0.5.3 上游发行](https://github.com/bashalarmistalt/decimen-optical-transfer/releases/tag/v0.5.3)\n\n独立源码附件 `decimen-optical-transfer-0.5.3.tar.gz`（4,621,271 字节，SHA-256 `86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17`）与部署 ZIP 内的原始源码归档完全相同，供维护重建使用。部署成品不需要另行下载该附件。\n",
   "primary": {
@@ -43,5 +43,7 @@
       "size": 4621271,
       "sha256": "86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17"
     }
-  ]
+  ],
+  "target_sha": "9ce296808df914353e6277da95970d17dc143f7b",
+  "resume_release_id": 463094251
 }

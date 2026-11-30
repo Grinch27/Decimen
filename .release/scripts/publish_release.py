@@ -7,6 +7,7 @@
 
 import base64
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlencode
 import zipfile
 
 
@@ -120,27 +122,62 @@ def verify_downloads(repo, tag, specs, directory):
         print(f'Download verified: {name} {spec["size"]} bytes SHA-256 {spec["sha256"]}', flush=True)
 
 
+def get_release(repo, release_id):
+    require(type(release_id) is int and release_id > 0, 'Invalid release ID')
+    return api(f'repos/{repo}/releases/{release_id}')
+
+
+def upload_asset(repo, release_id, path):
+    # Use the fixed GitHub upload host and release ID; do not follow redirects.
+    endpoint = f'/repos/{repo}/releases/{release_id}/assets?' + urlencode({'name': path.name})
+    connection = http.client.HTTPSConnection('uploads.github.com', timeout=120)
+    try:
+        connection.request('POST', endpoint, body=path.read_bytes(), headers={
+            'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+            'Content-Type': 'application/octet-stream',
+            'Accept': 'application/vnd.github+json',
+            'User-Agent': 'decimen-native-release-bridge',
+        })
+        response = connection.getresponse()
+        payload = response.read()
+        require(response.status == 201, f'Asset upload failed for {path.name}: HTTP {response.status}')
+        asset = json.loads(payload)
+        require(asset['name'] == path.name and asset['size'] == path.stat().st_size,
+                'Uploaded asset identity mismatch')
+    finally:
+        connection.close()
+
+
 def publish(manifest, directory, specs, repo, target):
     tag = safe_name(manifest['tag'])
-    require(manifest['target'] == 'triggering_main_commit', 'Invalid tag target policy')
-    release = release_by_tag(repo, tag)
+    resume_id = manifest.get('resume_release_id')
+    if resume_id is not None:
+        # The failed first run already created an authorized tag and empty draft.
+        # Read the existing draft by numeric ID rather than rely on list visibility.
+        release = get_release(repo, resume_id)
+        require(release['id'] == resume_id and release['tag_name'] == tag,
+                'Resume ID or tag mismatch')
+    else:
+        release = release_by_tag(repo, tag)
     if release:
+        require(release['tag_name'] == tag, 'Release tag mismatch')
         verify_release(release, specs, complete=not release['draft'])
     ensure_tag(repo, tag, target)
     if release is None:
-        notes = directory / 'release-notes.md'
-        notes.write_text(manifest['notes'], encoding='utf-8')
-        gh('release', 'create', tag, '--repo', repo, '--verify-tag', '--target', target,
-           '--title', manifest['title'], '--notes-file', str(notes), '--draft', '--prerelease')
-        release = release_by_tag(repo, tag)
-        require(release is not None and release['draft'], 'Expected draft release missing')
+        # Use the creation response itself, not a subsequent list query.
+        release = api(f'repos/{repo}/releases', '-X', 'POST',
+                      '-f', f'tag_name={tag}', '-f', f'target_commitish={target}',
+                      '-f', f'name={manifest["title"]}', '-f', f'body={manifest["notes"]}',
+                      '-F', 'draft=true', '-F', 'prerelease=true')
+        require(release['draft'] and release['tag_name'] == tag, 'Expected draft release missing')
+    release_id = release['id']
     if release['draft']:
         existing = verify_release(release, specs, complete=False)
         for name in specs:
             if name not in existing:
-                gh('release', 'upload', tag, str(directory / name), '--repo', repo)
-        release = release_by_tag(repo, tag)
-        require(release is not None and release['draft'], 'Draft state changed unexpectedly')
+                upload_asset(repo, release_id, directory / name)
+        release = get_release(repo, release_id)
+        require(release['draft'] and release['tag_name'] == tag, 'Draft state changed unexpectedly')
         verify_release(release, specs, complete=True)
         # If API does not provide digests, verify actual draft bytes before publication.
         if any(not a.get('digest') for a in release['assets']):
@@ -148,9 +185,10 @@ def publish(manifest, directory, specs, repo, target):
                 data = gh('api', f'repos/{repo}/releases/assets/{asset["id"]}',
                           '-H', 'Accept: application/octet-stream', capture=True)
                 check_bytes(data, specs[asset['name']])
-        gh('release', 'edit', tag, '--repo', repo, '--draft=false')
-    release = release_by_tag(repo, tag)
-    require(release is not None and not release['draft'], 'Expected published release missing')
+        release = api(f'repos/{repo}/releases/{release_id}', '-X', 'PATCH', '-F', 'draft=false')
+        require(not release['draft'], 'Release publication failed')
+    release = get_release(repo, release_id)
+    require(not release['draft'] and release['tag_name'] == tag, 'Expected published release missing')
     verify_release(release, specs, complete=True)
     ensure_tag(repo, tag, target)
     verify_downloads(repo, tag, specs, directory / 'downloaded')
@@ -165,6 +203,16 @@ def main():
             'Repository or branch mismatch')
     require(os.environ['GITHUB_EVENT_NAME'] == 'push', 'Expected push event')
     require(re.fullmatch(r'[0-9a-f]{40}', target), 'Invalid triggering SHA')
+    policy = manifest['target']
+    if policy == 'existing_tag_commit':
+        pinned = manifest['target_sha']
+        require(manifest.get('resume_release_id') is not None and re.fullmatch(r'[0-9a-f]{40}', pinned),
+                'Existing-tag recovery requires an explicit draft ID and commit')
+        comparison = api(f'repos/{repo}/compare/{pinned}...{target}')
+        require(comparison['status'] in ('ahead', 'identical'), 'Pinned target is not an ancestor of main')
+        target = pinned
+    else:
+        require(policy == 'triggering_main_commit', 'Invalid tag target policy')
 
     def fetch_blob(blob):
         result = api(f'repos/{repo}/git/blobs/{blob}')

@@ -1,0 +1,65 @@
+# ---------- docker compose decimen.yml ----------
+# sudo docker compose -f decimen.yml up -d
+# sudo docker compose -f decimen.yml down
+# 用途：Ubuntu 宿主机浏览器中的 Decimen 二维码发送端。
+# 待确认：8080 端口是否占用、首次启动时 GitHub 是否可访问。
+# 歧义：默认只供宿主机访问；局域网访问需可信 HTTPS。
+# 后续研究：如有需要再增加 Android APK 或 HTTPS 反向代理。
+# 潜在优化：需要跨容器重建离线启动时再增加持久化缓存。
+# 风险：latest 镜像可变；首次下载失败时容器退出并重试。
+# 验证：Compose 配置、官方 HTML 大小及 SHA-256、浏览器发送。
+# 访问：http://localhost:8080/
+
+name: decimen
+x-decimen-command: &decimen-command
+  - /bin/sh
+  - -euc
+  - |
+    ulimit -c 0
+    umask 077
+    python - <<'PY'
+    import hashlib
+    from pathlib import Path
+    from urllib.request import urlopen
+
+    url = 'https://github.com/bashalarmistalt/decimen-optical-transfer/releases/download/v0.5.3/decimen-v0.5.3-sender.html'
+    expected = 'b3c1445849dcde2c8f0562de55b9ea9f8966a1eb37c04abdedf05da5ffb8efde'
+    size = 248862
+    path = Path('/tmp/decimen/index.html')
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    def valid(data):
+        return len(data) == size and hashlib.sha256(data).hexdigest() == expected
+    if not path.is_file() or not valid(path.read_bytes()):
+        with urlopen(url, timeout=60) as response:
+            data = response.read(size + 1)
+        if not valid(data):
+            raise SystemExit('Decimen sender integrity check failed')
+        pending = path.with_suffix('.tmp')
+        pending.write_bytes(data)
+        pending.replace(path)
+    print('Decimen sender SHA-256 verified', flush=True)
+    PY
+    exec python -m http.server 8080 --bind 127.0.0.1 --directory /tmp/decimen
+
+services:
+  decimen:
+    container_name: decimen
+    image: python:latest
+    restart: unless-stopped
+    network_mode: host
+    user: "${PUID:-1000}:${PGID:-1000}"
+    privileged: false
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: local
+      options:
+        max-size: "256k"
+        max-file: "2"
+    init: true
+    stdin_open: false
+    tty: false
+    entrypoint: []
+    command: *decimen-command

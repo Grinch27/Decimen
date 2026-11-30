@@ -10,6 +10,22 @@
 
 [Mozilla 官方 Firefox 115.46.0 ESR x64 简体中文离线安装包](https://archive.mozilla.org/pub/firefox/releases/115.46.0esr/win64/zh-CN/Firefox%20Setup%20115.46.0esr.exe)
 
+## 发送端部署（Ubuntu / Android）
+
+### Ubuntu Docker
+
+使用 Docker Hub 官方 `python:latest`，无需自定义 Dockerfile 或预构建镜像。Compose 自动获取上游 v0.5.3 发送页并校验大小和 SHA-256。
+
+```bash
+sudo docker compose -f sender/docker/decimen.yml up -d
+```
+
+打开 [http://localhost:8080/](http://localhost:8080/)。单文件配置：[decimen.yml](sender/docker/decimen.yml)（[直接下载](https://raw.githubusercontent.com/Grinch27/Decimen/main/sender/docker/decimen.yml)）。配置默认仅监听宿主机回环地址；局域网使用需可信 HTTPS。首次启动需要访问 GitHub。尚未实测容器运行。
+
+### Android
+
+打开 [官方发送端](https://decimen.app/send/)，在 Chrome 菜单选择安装应用（PWA）；也可[下载官方单文件 Sender HTML](https://github.com/bashalarmistalt/decimen-optical-transfer/releases/download/v0.5.3/decimen-v0.5.3-sender.html)。官方 v0.5.3 未发布 APK，本仓库暂未提供 APK 成品。[Android 部署说明](sender/android/README.md)。
+
 ## 源码和构建
 
 | 路径 | 用途 |

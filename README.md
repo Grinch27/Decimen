@@ -16,16 +16,23 @@
 | --- | --- |
 | `receiver/Start-Receiver.cmd`、`receiver/profile/user.js` | 启动脚本和独立浏览器配置 |
 | `receiver/app/decimen-receiver.html` | 官方 Release 接收页原始字节 |
-| `receiver/licenses/Decimen/` | Decimen v0.5.3 对应源码归档及许可声明 |
+| `receiver/licenses/Decimen/` | 许可声明；对应应用源码归档作为独立 Release 附件，构建前恢复到此目录 |
 | `upstream/` | 对应 WASM 解码器、zxing-cpp 的固定提交源码归档和来源清单 |
-| `build_receiver.py`、`release.json` | 用 Python 标准库从受版本控制的输入重建和验证部署 ZIP |
+| `build_receiver.py`、`release.json` | 用 Python 标准库从仓库及固定 Release 附件重建和验证部署 ZIP |
 | `docs/maintenance.md` | 源码定位、升级规则和验证边界 |
 
-从仓库根目录执行。Python 3.11 以上用于打包机。Win7 只需运行浏览器。
+从仓库根目录执行。Python 3.11 以上用于打包机。Win7 只需运行浏览器。应用源码归档不进入 Git 历史，发布后从同一版本的 Release 下载原始归档并校验；发布前可从原始维护归档或部署 ZIP 恢复相同文件。私有仓库下载需要认证。
 
 ```bash
+gh release download v0.5.3-win7-x64 --repo Grinch27/Decimen \
+  --pattern decimen-optical-transfer-0.5.3.tar.gz --dir receiver/licenses/Decimen
+test "$(wc -c < receiver/licenses/Decimen/decimen-optical-transfer-0.5.3.tar.gz)" -eq 4621271
+printf '%s  %s\n' '86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17' \
+  'receiver/licenses/Decimen/decimen-optical-transfer-0.5.3.tar.gz' | sha256sum --check -
 python3 build_receiver.py
 ```
+
+已下载或恢复且校验通过的归档无需重复下载。直接运行成品 ZIP 无需单独下载源码归档；成品已内含原始应用源码。
 
 构建结果为 `dist/Decimen-Receiver-v0.5.3-Win7-x64.zip`。发布时使用已经交付的原版 ZIP，并用 `python3 build_receiver.py --verify <下载的部署ZIP>` 核对。
 

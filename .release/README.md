@@ -1,0 +1,11 @@
+# Native GitHub plugin release bridge
+
+The plugin is the only external GitHub entry point. Actions runner uses its built-in GITHUB_TOKEN with contents: write only on the publish job. No additional PAT, staging branch, scheduled task or Git history rewriting.
+
+1. Split authorized original binary into roughly 1 MiB byte chunks. Generate Base64 TXT (512 chars per line), read through Files in validated 500-1000-line windows, concatenate in tool orchestration, call create_blob(encoding=base64), verify each returned Git Blob SHA. Keep only SHA and metadata, not chunks in the Git tree.
+2. Use the manifest in requests/ as a template. Record repository, exact tag, target policy triggering_main_commit, title, notes, primary filename/size/SHA-256, ordered chunk blob/size/SHA-256, and optional exact ZIP members with output filename/size/SHA-256. The current publisher expects a ZIP primary; other formats require an explicit implementation change. Never use an unverified or private payload in a public repository.
+3. In release.yml, bind the push path and the pinned request retrieval path to the same new request. Use main only. Commit the workflow, publisher, manifest and any documentation atomically through Blob/Tree/Commit/Ref; never force-update. The triggering commit is the tag target (avoids a self-referential manifest).
+4. Runner fetches blobs with the Git Blob API, validates Git identity and SHA-256, reassembles, extracts only explicit ZIP members, checks each original asset, creates or safely resumes a draft prerelease, publishes and downloads into a fresh directory for SHA-256 verification. Refuse wrong existing tags/assets; do not clobber.
+5. Query Actions Runs by push event and head SHA using the plugin fetch API, inspect job logs, and read Release and tag metadata. Do not declare success until the run and actual download checks succeed. Re-run only the same failed job if necessary, preserving the target SHA. If unreferenced blobs become inaccessible, stop and re-upload the exact missing objects; request approval before using a staging branch.
+
+Initial probe: https://github.com/Grinch27/Decimen/actions/runs/46382294847 (success; unreferenced blob read verified). Full publish run remains pending when this commit is created. No Windows or camera tests are performed.

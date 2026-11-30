@@ -1,0 +1,47 @@
+{
+  "repository": "Grinch27/Decimen",
+  "tag": "v0.5.3-win7-x64",
+  "target": "triggering_main_commit",
+  "title": "Decimen Receiver v0.5.3 for Windows 7 SP1 x64",
+  "notes": "## Decimen Receiver v0.5.3 for Windows 7 SP1 x64\n\n本预发行提供 Decimen v0.5.3 官方接收页、一键启动脚本和独立 Firefox Profile。使用另一台设备上 Decimen 0.5.x 播放的黑白动态二维码传输。\n\n1. 从 Mozilla 获取 Firefox 115.46.0 ESR x64 简体中文离线安装包。在目标机离线安装，已有该版本时可直接使用。\n2. 完整解压随本 Release 提供的 ZIP 后，双击 `Start-Receiver.cmd`。在接收页启动并允许访问摄像头。\n3. 接收完成后点击保存，在对话框中选择包内的 `received/` 或其他可写目录。\n\n[Firefox 115.46.0 ESR x64 简体中文离线安装包](https://archive.mozilla.org/pub/firefox/releases/115.46.0esr/win64/zh-CN/Firefox%20Setup%20115.46.0esr.exe)\n\n部署 ZIP 为 `Decimen-Receiver-v0.5.3-Win7-x64.zip`，大小 5,005,118 字节，SHA-256 为 `21c6d24aadaa259c10a646008079a7f5d12a70c199aef3f98183764e9faaaddc`。\n\n已验证 ZIP 完整性和接收页来源。Win7 实机启动、摄像头与实际文件传输待验收。对应源码和许可声明随包提供。\n\n[Decimen Optical Transfer v0.5.3 上游发行](https://github.com/bashalarmistalt/decimen-optical-transfer/releases/tag/v0.5.3)\n\n独立源码附件 `decimen-optical-transfer-0.5.3.tar.gz`（4,621,271 字节，SHA-256 `86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17`）与部署 ZIP 内的原始源码归档完全相同，供维护重建使用。部署成品不需要另行下载该附件。\n",
+  "primary": {
+    "name": "Decimen-Receiver-v0.5.3-Win7-x64.zip",
+    "size": 5005118,
+    "sha256": "21c6d24aadaa259c10a646008079a7f5d12a70c199aef3f98183764e9faaaddc",
+    "chunks": [
+      {
+        "blob": "1ac9e4492ce351cbf620a88cf96be5f21350a37d",
+        "size": 1048576,
+        "sha256": "ca9a5867bdcc19c98ad748d27f6983ca5a7656057b75384659803bfb9ad0245f"
+      },
+      {
+        "blob": "8fdf6da43860d9394183e04eb9b563f260ab9da2",
+        "size": 1048576,
+        "sha256": "d98ee28d11d5de66a962bb73c09e863c16f7ed24901520d0ca8516e741bab493"
+      },
+      {
+        "blob": "6e0bf04d4f4b514a2335504321eccdd557923d61",
+        "size": 1048576,
+        "sha256": "0e3bf38e577d3bf2e34363170f0d6bc5bb9d605d91bbca601017e777e6dc4d54"
+      },
+      {
+        "blob": "4089f86b41933c5c87607be0c8e0753fff8f73ed",
+        "size": 1048576,
+        "sha256": "3bee5207f0d39b3e148cf7f4a60b801e5fb48c0fa969b626b47c0a7cb182642c"
+      },
+      {
+        "blob": "c4b32c3b266fd5bde2165250c1bd3f21127276c9",
+        "size": 810814,
+        "sha256": "3b5a7d9b222b3c6bcf1e1ea6100d3f6849369e44e54e7e9f876725cab624186f"
+      }
+    ]
+  },
+  "extract": [
+    {
+      "name": "decimen-optical-transfer-0.5.3.tar.gz",
+      "member": "Decimen-Receiver-v0.5.3-Win7-x64/licenses/Decimen/decimen-optical-transfer-0.5.3.tar.gz",
+      "size": 4621271,
+      "sha256": "86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17"
+    }
+  ]
+}

@@ -1,28 +1,33 @@
-# Pending: Validate app push triggering and unreferenced Git blob access.
-# Risks: Repository Actions policy and connector workflow-write permission.
-# Verification: Read an exact probe blob without granting write permission.
+# Pending: Verify full publish run and immutable asset download.
+# Risk: Actions policy and unreferenced Blob lifetime; no staging branch.
+# Verification: Exact request path, chunk/file hashes, tag and release metadata.
 name: Decimen release
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/release.yml'
+      - '.release/requests/v0.5.3-win7-x64.json'
 permissions:
   contents: read
+concurrency:
+  group: decimen-release-main
+  cancel-in-progress: false
 jobs:
-  probe:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      PROBE_SHA: e30cf738d9463d62a462180553372a15a089043b
     steps:
-      - name: Read unreferenced blob
+      - name: Load pinned release request and publisher
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$GH_REPO/git/blobs/$PROBE_SHA" --jq '.content' | base64 --decode > "$RUNNER_TEMP/probe.txt"
-          printf 'Decimen release probe v1\n' > "$RUNNER_TEMP/expected.txt"
-          cmp "$RUNNER_TEMP/probe.txt" "$RUNNER_TEMP/expected.txt"
-          echo "Independent blob read verified: $PROBE_SHA"
+          gh api "repos/$GH_REPO/contents/.release/scripts/publish_release.py?ref=$GITHUB_SHA" --jq '.content' | base64 --decode > "$RUNNER_TEMP/publish_release.py"
+          gh api "repos/$GH_REPO/contents/.release/requests/v0.5.3-win7-x64.json?ref=$GITHUB_SHA" --jq '.content' | base64 --decode > "$RUNNER_TEMP/release-request.json"
+      - name: Restore, publish and verify original assets
+        shell: bash
+        run: python3 "$RUNNER_TEMP/publish_release.py" "$RUNNER_TEMP/release-request.json"

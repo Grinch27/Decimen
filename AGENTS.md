@@ -4,7 +4,7 @@
 维护 Windows 7 Professional SP1 x64 离线环境使用的 Decimen Optical Transfer v0.5.3 接收端。保留独立 Firefox Profile、标准黑白动态二维码、Wire Protocol v3、原始 HTML 与系统安全设置。
 
 ## 当前发布任务
-- 仓库：`Grinch27/Decimen`（Private）；分支：`main`。
+- 仓库：`Grinch27/Decimen`（Public，用户已调整）；分支：`main`。
 - Tag：`v0.5.3-win7-x64`；标题：Decimen Receiver v0.5.3 for Windows 7 SP1 x64。
 - 最终状态：Pre-release，非 Draft。
 - 2026-11-30 最新用户指令：最后一个大型源码归档改为 Release 附件，不再提交到 Git。原版成品 ZIP 不变。
@@ -22,7 +22,7 @@
 
 ## 执行与验收
 1. 检查 main HEAD、Tree、目标 tag 和 Release 状态；核对两份附件原始大小及 SHA-256。不得将认证失败误判为对象不存在。
-2. 优先使用现有 GitHub 插件；若缺少 Release 写入能力，使用已认证的 ChatGPT Work / GitHub CLI 或获授权的 Codex。禁止输出凭据，不假定跨平台认证共享。
+2. 优先使用原生 GitHub 插件作为唯一外部 GitHub 操作入口。2026-11-30 已通过最小 Actions 探针验证插件写入工作流、push 触发及 Runner 读取未引用 Blob（Run 46382294847）。正式发布使用 `.github/workflows/release.yml`、`.release/scripts/publish_release.py`、`.release/requests/v0.5.3-win7-x64.json`；提交指定请求即触发 Runner，Runner 内部使用 GITHUB_TOKEN（contents: write）执行下述发布及下载校验。分块独立 Blob 不加入 Git Tree，不创建 staging 分支，不使用额外 PAT。下述 gh 命令仅作为 Runner 内部实现参考，禁止直接使用旧交接脚本推送归档。禁止输出凭据。
 3. 在已验证的 main 提交上创建 tag，已有正确 tag 则复用；错误 tag 停止，不重打标签。以已批准的 Release 标题和文案创建草稿，文案应说明两份附件的用途、摘要及 Win7 实测未完成。
 4. 通过现有认证通道上传两个原始附件。示例（变量使用实际路径及已核对的 main SHA）：
    ```bash

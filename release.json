@@ -1,0 +1,38 @@
+{
+  "package_name": "Decimen-Receiver-v0.5.3-Win7-x64",
+  "original": {
+    "size_bytes": 5005118,
+    "sha256": "21c6d24aadaa259c10a646008079a7f5d12a70c199aef3f98183764e9faaaddc"
+  },
+  "receiver_sha256": "0a800d518372a5c7a8850d1344b6dbef828f1f7de59658cdd76e3d31fe5895f5",
+  "zip_file_timestamp": [
+    2026,
+    11,
+    29,
+    22,
+    34,
+    32
+  ],
+  "receiver_files": [
+    "README.txt",
+    "Start-Receiver.cmd",
+    "VERSION.txt",
+    "app/decimen-receiver.html",
+    "diagnostics/BUILD-REPORT.md",
+    "diagnostics/COMPATIBILITY.md",
+    "licenses/Decimen/AGPL-3.0.txt",
+    "licenses/Decimen/LICENSE.zxing-cpp",
+    "licenses/Decimen/NOTICE.decimen-codec.md",
+    "licenses/Decimen/NOTICE.txt",
+    "licenses/Decimen/SOURCE.txt",
+    "licenses/Decimen/decimen-optical-transfer-0.5.3.tar.gz",
+    "profile/user.js"
+  ],
+  "checksummed_members": [
+    "app/decimen-receiver.html",
+    "Start-Receiver.cmd",
+    "profile/user.js",
+    "README.txt",
+    "VERSION.txt"
+  ]
+}

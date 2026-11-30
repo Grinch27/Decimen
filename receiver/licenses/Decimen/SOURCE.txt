@@ -1,0 +1,12 @@
+Decimen Optical Transfer v0.5.3 | AGPL-3.0-or-later
+
+Corresponding application source is supplied as decimen-optical-transfer-0.5.3.tar.gz.
+https://github.com/bashalarmistalt/decimen-optical-transfer/tree/5301fc2020716b5a97d4edf6e1793c3dedbf6e17
+
+The upstream build uses Node.js 24.18.0. From the extracted source root,
+run npm ci and npm run build:standalone to build the standalone HTML files.
+The browser loads the official release HTML directly during deployment.
+
+The receiver embeds decimen-codec v0.2.0 at commit dc2b8c5a4c1b84c1b31d28566fb11dc84f704e4c.
+Its source includes build scripts and the pinned zxing-cpp submodule.
+https://github.com/bashalarmistalt/decimen-codec/tree/dc2b8c5a4c1b84c1b31d28566fb11dc84f704e4c

@@ -1,0 +1,56 @@
+{
+  "decimen": {
+    "url": "https://github.com/bashalarmistalt/decimen-optical-transfer",
+    "tag": "v0.5.3",
+    "commit": "5301fc2020716b5a97d4edf6e1793c3dedbf6e17",
+    "archive": "receiver/licenses/Decimen/decimen-optical-transfer-0.5.3.tar.gz",
+    "archive_origin": "https://github.com/bashalarmistalt/decimen-optical-transfer/archive/refs/tags/v0.5.3.tar.gz",
+    "receiver_url": "https://github.com/bashalarmistalt/decimen-optical-transfer/releases/download/v0.5.3/decimen-v0.5.3-receiver.html",
+    "receiver_sha256": "0a800d518372a5c7a8850d1344b6dbef828f1f7de59658cdd76e3d31fe5895f5",
+    "license": "AGPL-3.0-or-later",
+    "node": "24.18.0",
+    "size_bytes": 4621271,
+    "sha256": "86549b466a290b46865325f912d573c69152315c406cbf90a0e4e1a8d7cceb17"
+  },
+  "decimen_codec": {
+    "url": "https://github.com/bashalarmistalt/decimen-codec",
+    "tag": "v0.2.0",
+    "commit": "dc2b8c5a4c1b84c1b31d28566fb11dc84f704e4c",
+    "archive": "upstream/decimen-codec-v0.2.0.tar.gz",
+    "archive_origin": "git archive of the verified upstream tag",
+    "license": "AGPL-3.0-or-later",
+    "emsdk": "6.0.6",
+    "size_bytes": 36437,
+    "sha256": "2082572c083deb2fb54b579810ea0ad43e33a9af8543de61e30dbbf119ae38fe",
+    "vendored_artifacts_sha256": {
+      "decimen_codec.js": "45602d7b7c5dc379cbeb539645e10ec11dd223cd8aa2a28fd8f21f1b1954b380",
+      "decimen_codec.wasm": "eb78ad6bcab5fc02e978348ef64950337cc207250d1fcb0a18ddbcf427a7347f",
+      "decimen_codec.d.ts": "f05e8a153263fa6ae8e71cb02ac90b24a815499bf7c0def51b2cf3c88727c744"
+    }
+  },
+  "zxing_cpp": {
+    "url": "https://github.com/zxing-cpp/zxing-cpp",
+    "commit": "3e09874a9ca7c191d67101f302a1f53c71a118cc",
+    "archive": "upstream/zxing-cpp-3e09874.tar.gz",
+    "archive_origin": "git archive of the pinned codec submodule",
+    "license": "Apache-2.0",
+    "submodule_path": "third_party/zxing-cpp",
+    "optional_writer_submodule": {
+      "path": "zint",
+      "url": "https://github.com/zint/zint.git",
+      "commit": "55541e139e62b9209b71cd9b0ba9010cec28b1d9",
+      "used_by_packaged_receiver": false,
+      "reason": "The decimen-codec CMake configuration sets ZXING_WRITERS to OFF."
+    },
+    "size_bytes": 1096118,
+    "sha256": "79343ab468beb1af32eed4cec18ea3848c540a966f93b6790fab6cef1852dfc8"
+  },
+  "firefox_dependency": {
+    "version": "115.46.0 ESR",
+    "platform": "win64",
+    "locale": "zh-CN",
+    "installer_url": "https://archive.mozilla.org/pub/firefox/releases/115.46.0esr/win64/zh-CN/Firefox%20Setup%20115.46.0esr.exe",
+    "installer_sha512": "531b989373b295e30bc1e64e86b0a65796323dbc518f648379d52c9cb94819d32656b294b0d7ef03e7f73c547cebcde07325cd56d7e58c904399b265d61f37c3",
+    "installer_included": false
+  }
+}

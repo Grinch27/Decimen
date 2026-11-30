@@ -1,0 +1,8 @@
+Decimen Optical Transfer Receiver v0.5.3
+Upstream commit: 5301fc2020716b5a97d4edf6e1793c3dedbf6e17
+Receiver SHA-256: 0a800d518372a5c7a8850d1344b6dbef828f1f7de59658cdd76e3d31fe5895f5
+QR wire format: v3 (Decimen 0.5.x)
+Browser dependency: Firefox 115.46.0 ESR | Windows x86-64 | zh-CN
+Browser distribution: Separate official offline installer
+Target: Windows 7 SP1 x64 (6.1.7601)
+Assembly date: 2026-11-30 (Asia/Shanghai)
